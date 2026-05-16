@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录页面</title>
+    <link rel="stylesheet" href="../static/css/login.css">
+    <style>
+        /* 添加返回按钮样式 */
+        .back-button {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* 注册链接样式 */
+        .register-link {
+            margin-top: 20px;
+            display: block;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- 返回按钮 -->
+    <a href="/" class="back-button">返回</a>
+
+    <div class="container">
+        <h2>登录</h2>
+        <form id="loginForm">
+            <label for="email">邮箱：</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="password">密码：</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="submit">登录</button>
+        </form>
+
+        <!-- 注册链接 -->
+        <div class="register-link">
+            没有账号？<a href="/register">点击注册</a>
+        </div>
+        <div class="register-link">
+            忘记密码？<a href="/update_psw">找回密码</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('loginForm').addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('登录成功');
+                        // 跳转到其他页面，例如主页
+                        window.location.href = '/dashboard';
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('登录失败，请稍后再试');
+                });
+            });
+        });
+    </script>
+
+</body>
+
+</html>

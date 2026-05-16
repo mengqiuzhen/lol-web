@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册页面</title>
+    <link rel="stylesheet" href="../static/css/signup.css">
+    <style>
+        /* 登录链接样式 */
+        .login-link {
+            margin-top: 20px;
+            display: block;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>注册</h2>
+        <form id="signupForm">
+            <label for="nickname">昵称：</label>
+            <input type="text" id="nickname" name="nickname" required>
+
+            <label for="email">邮箱：</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="password">密码：</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="verificationCode">验证码：</label>
+            <div style="display: flex;">
+                <input type="text" id="verificationCode" name="verificationCode" required>
+                <button type="button" id="sendCodeButton">发送验证码</button>
+            </div>
+
+            <button type="submit">注册</button>
+        </form>
+
+        <!-- 登录链接 -->
+        <div class="login-link">
+            已有账号？<a href="/login">点击登录</a>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sendCodeButton = document.getElementById('sendCodeButton');
+            const signupForm = document.getElementById('signupForm');
+
+            // 发送验证码按钮点击事件
+            sendCodeButton.addEventListener('click', function() {
+                const email = document.getElementById('email').value;
+
+                if (email) {
+                    fetch('/send_verification_code', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ email })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('验证码已发送，请检查您的邮箱');
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('验证码发送失败，请稍后再试');
+                    });
+                } else {
+                    alert('请先填写邮箱');
+                }
+            });
+
+            // 表单提交事件
+            signupForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const nickname = document.getElementById('nickname').value;
+                const password = document.getElementById('password').value;
+                const email = document.getElementById('email').value;
+                const verificationCode = document.getElementById('verificationCode').value;
+
+                fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nickname, password, email, verificationCode })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('注册成功');
+                        window.location.href = '/login'; // 跳转到登录页面
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('注册失败，请稍后再试');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>战绩</title>
+    <style>
+        .back-button {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        #export-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        #export-btn:hover {
+            background-color: #0056b3;
+        }
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .pagination button {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: 1px solid #007bff;
+            background-color: #fff;
+            color: #007bff;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            background-color: #f0f0f0;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <a href="/manage_game" class="back-button">返回</a>
+    <h1>战绩</h1>
+    <table id="stats-table">
+        <thead>
+            <tr>
+                <th>召唤师</th>
+                <th>英雄</th>
+                <th>皮肤</th>
+                <th>召唤师技能1</th>
+                <th>召唤师技能2</th>
+                <th>装备1</th>
+                <th>装备2</th>
+                <th>装备3</th>
+                <th>装备4</th>
+                <th>装备5</th>
+                <th>装备6</th>
+                <th>击杀数</th>
+                <th>死亡数</th>
+                <th>助攻数</th>
+                <th>补刀数</th>
+                <th>金币</th>
+                <th>游戏时长</th>
+                <th>结果</th>
+                <th>MVP/SVP</th>
+                <th>时间</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Data will be inserted here by JavaScript -->
+        </tbody>
+    </table>
+    <div class="pagination">
+        <button id="prev-btn" disabled>上一页</button>
+        <span id="page-info"></span>
+        <button id="next-btn">下一页</button>
+    </div>
+    <button id="export-btn">导出为 Excel</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+    <script>
+        const rowsPerPage = 17; // Number of rows to display per page
+        let currentPage = 0;
+        let statsData = [];
+
+        // Fetch data from the API and populate the table
+        fetch('/api/gamestats')
+            .then(response => response.json())
+            .then(data => {
+                statsData = data; // Store fetched data
+                displayPage(currentPage); // Initial display
+            });
+
+        function displayPage(page) {
+            const tableBody = document.querySelector('#stats-table tbody');
+            tableBody.innerHTML = ''; // Clear existing rows
+
+            const start = page * rowsPerPage;
+            const end = start + rowsPerPage;
+
+            statsData.slice(start, end).forEach(stat => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${stat.player_nickname}</td>
+                    <td>${stat.hero_name}</td>
+                    <td>${stat.skin_name}</td>
+                    <td>${stat.summoner_skill1_name}</td>
+                    <td>${stat.summoner_skill2_name}</td>
+                    <td>${stat.equipment1_name}</td>
+                    <td>${stat.equipment2_name}</td>
+                    <td>${stat.equipment3_name}</td>
+                    <td>${stat.equipment4_name}</td>
+                    <td>${stat.equipment5_name}</td>
+                    <td>${stat.equipment6_name}</td>
+                    <td>${stat.kills}</td>
+                    <td>${stat.deaths}</td>
+                    <td>${stat.assists}</td>
+                    <td>${stat.cs}</td>
+                    <td>${stat.gold}</td>
+                    <td>${stat.game_duration}</td>
+                    <td>${stat.result}</td>
+                    <td>${stat.mvp_or_svp}</td>
+                    <td>${new Date(stat.timestamp).toLocaleString()}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Update button states
+            document.getElementById('prev-btn').disabled = page === 0;
+            document.getElementById('next-btn').disabled = end >= statsData.length;
+            document.getElementById('page-info').textContent = `第 ${page + 1} 页 / ${Math.ceil(statsData.length / rowsPerPage)} 页`;
+        }
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage--;
+                displayPage(currentPage);
+            }
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if ((currentPage + 1) * rowsPerPage < statsData.length) {
+                currentPage++;
+                displayPage(currentPage);
+            }
+        });
+
+        // Export to Excel
+        document.getElementById('export-btn').addEventListener('click', () => {
+            const table = document.getElementById('stats-table');
+            const wb = XLSX.utils.table_to_book(table, {sheet: "战绩"});
+            XLSX.writeFile(wb, '全部战绩.xlsx');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据库备份和恢复</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .form-group input, .form-group button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+        .form-group button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .form-group button:hover {
+            background-color: #218838;
+        }
+        .message {
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>数据库备份和恢复</h1>
+
+        <div class="form-group">
+            <button id="backup-button">备份数据库</button>
+            <div id="backup-message" class="message"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="backup-file">输入备份文件名：</label>
+            <input type="text" id="backup-file" placeholder="Enter backup file name">
+            <button id="restore-button">恢复数据库</button>
+            <div id="restore-message" class="message"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('backup-button').addEventListener('click', function() {
+            fetch('/backup', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('backup-message').textContent = data.message;
+                    if (data.status === 'error') {
+                        document.getElementById('backup-message').style.color = 'red';
+                    } else {
+                        document.getElementById('backup-message').style.color = 'green';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('backup-message').textContent = '备份失败';
+                    document.getElementById('backup-message').style.color = 'red';
+                });
+        });
+
+        document.getElementById('restore-button').addEventListener('click', function() {
+            const backupFile = document.getElementById('backup-file').value;
+            fetch('/restore', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ backup_file: backupFile })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('restore-message').textContent = data.message;
+                if (data.status === 'error') {
+                    document.getElementById('restore-message').style.color = 'red';
+                } else {
+                    document.getElementById('restore-message').style.color = 'green';
+                }
+            })
+            .catch(error => {
+                document.getElementById('restore-message').textContent = '恢复失败';
+                document.getElementById('restore-message').style.color = 'red';
+            });
+        });
+    </script>
+</body>
+</html>

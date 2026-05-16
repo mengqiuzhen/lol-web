@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>藏品</title>
+    <link rel="stylesheet" href="../static/css/styles.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+ <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="logo">
+            <img id="avatar-img" src="../static/img/avatars/{{ avatar_name }}" alt="avatar" onclick="window.location.href='/dashboard';">
+            <span id="user-nickname">{{ nickname }}</span>
+        </div>
+    </nav>
+
+        <ul class="nav-links">
+            <li data-target="champions" class="active">已拥有的英雄</li>
+            <li data-target="skins">已拥有的皮肤</li>
+            <li data-target="runes">符文页</li>
+            <li data-target="spells">召唤师技能</li>
+            <li data-target="items">装备</li>
+        </ul>
+    </nav>
+<script>
+        // 获取后端传递过来的数据 (假设使用模板引擎直接嵌入)
+        const nickname = "{{ nickname }}";
+        const nicknameCode = "{{ nickname_code }}";
+
+        // 替换占位符
+        document.getElementById('user-nickname').textContent = `${nickname}#${nicknameCode}`;
+    </script>
+    <!-- 内容区域 -->
+    <div class="container">
+
+        <!-- 已拥有的英雄 -->
+        <section id="champions" class="content-section active">
+            <h2>已拥有的英雄 <span id="champions-count"></span></h2>
+            <div class="card-container" id="champions-container">
+                <!-- 英雄卡片将由JavaScript动态生成 -->
+            </div>
+        </section>
+
+        <!-- 已拥有的皮肤 -->
+        <section id="skins" class="content-section">
+            <h2>已拥有的皮肤 <span id="skins-count"></span></h2>
+            <div class="card-container" id="skins-container">
+                <!-- 皮肤卡片将由JavaScript动态生成 -->
+            </div>
+        </section>
+
+        <!-- 符文页 -->
+        <section id="runes" class="content-section">
+            <h2>符文页</h2>
+            <div class="rune-page-container" id="rune-pages-container">
+                <!-- 符文页将由JavaScript动态生成 -->
+            </div>
+        </section>
+
+        <!-- 召唤师技能 -->
+        <section id="spells" class="content-section">
+            <h2>召唤师技能</h2>
+            <div class="card-container" id="spells-container">
+                <!-- 召唤师技能卡片将由JavaScript动态生成 -->
+            </div>
+        </section>
+
+        <!-- 装备 -->
+<section id="items" class="content-section">
+    <h2>装备</h2>
+    <section id="filters">
+        <h3>筛选装备</h3>
+
+        <label><input type="checkbox" id="filter-health"> 生命值</label>
+        <label><input type="checkbox" id="filter-attack-damage"> 攻击力</label>
+        <label><input type="checkbox" id="filter-ability-power"> 法术强度</label>
+        <label><input type="checkbox" id="filter-armor"> 护甲</label>
+        <label><input type="checkbox" id="filter-magic-resistance"> 魔法抗性</label>
+        <label><input type="checkbox" id="filter-attack-speed"> 攻击速度</label>
+        <label><input type="checkbox" id="filter-crit-chance"> 暴击几率</label>
+        <label><input type="checkbox" id="filter-cooldown-reduction"> 技能急速</label>
+        <label><input type="checkbox" id="filter-lifesteal"> 生命偷取</label>
+        <label><input type="checkbox" id="filter-armor-penetration"> 护甲穿透</label>
+        <label><input type="checkbox" id="filter-magic-penetration"> 法术穿透</label>
+        <label><input type="checkbox" id="filter-movement-speed"> 移动速度</label>
+        <label><input type="checkbox" id="filter-tenacity"> 韧性</label>
+        <label><input type="checkbox" id="filter-fixed-armor-penetration"> 穿甲</label>
+        <button id="reset-filters">重置</button>
+    </section>
+    <div class="card-container" id="items-container">
+        <!-- 装备卡片将由JavaScript动态生成 -->
+    </div>
+</section>
+    </div>
+
+    <!-- 页脚（可选） -->
+    <footer>
+        <p>郑州大学姚捷202215001036数据库大作业</p>
+    </footer>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="../static/js/script.js"></script>
+
+</body>
+</html>

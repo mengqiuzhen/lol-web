@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加头像</title>
+    <style>
+        .back-button {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            margin: 0 auto;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            font-weight: bold;
+        }
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+        #message-box {
+            display: none;
+            padding: 10px;
+            margin-top: 20px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        #message-box.success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        #message-box.error {
+            background-color: #f44336;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<a href="/manage_game" class="back-button">返回</a>
+<h1>添加头像</h1>
+
+<div class="form-container">
+    <form id="add-avatar-form" method="POST" enctype="multipart/form-data">
+        <h2>添加新头像</h2>
+        <label for="name">头像名字:</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="image">头像图片（PNG、JPG 或 WEBP 格式）：</label>
+        <input type="file" id="image" name="image" accept="image/png, image/jpeg, image/webp" required title="请上传 PNG、JPG 或 WEBP 格式的图片">
+
+        <input type="submit" value="添加头像">
+    </form>
+</div>
+
+<div id="message-box"></div>
+
+<script>
+    document.getElementById('add-avatar-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const formData = new FormData(this);
+        fetch('/add-avatar', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            const messageBox = document.getElementById('message-box');
+            if (data.success) {
+                messageBox.textContent = data.message;
+                messageBox.className = 'success';
+            } else {
+                messageBox.textContent = data.message;
+                messageBox.className = 'error';
+            }
+            messageBox.style.display = 'block';
+        })
+        .catch(error => {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = '发生错误，请重试。';
+            messageBox.className = 'error';
+            messageBox.style.display = 'block';
+        });
+    });
+</script>
+
+</body>
+</html>

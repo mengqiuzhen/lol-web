@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>玩家交易记录</title>
+    <style>
+        .back-button {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        h1 {
+            text-align: center;
+        }
+        .back-button, #export-btn {
+            position: fixed;
+            top: 10px;
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+        .back-button {
+            background-color: #f0f0f0;
+            left: 10px;
+        }
+        #export-btn {
+            background-color: #007bff;
+            color: white;
+            right: 10px;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+        #export-btn:hover {
+            background-color: #0056b3;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .pagination button {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: 1px solid #007bff;
+            background-color: #fff;
+            color: #007bff;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            background-color: #f0f0f0;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<a href="/dashboard" class="back-button">返回</a>
+<button id="export-btn">导出为 Excel</button>
+<h1>玩家交易记录</h1>
+<table id="transaction-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>物品类型</th>
+            <th>物品名称</th>
+            <th>货币</th>
+            <th>消费金额</th>
+            <th>交易时间</th>
+        </tr>
+    </thead>
+    <tbody id="table-body">
+        {% for transaction in transactions %}
+        <tr>
+            <td>{{ transaction.id }}</td>
+            <td>
+                {% if transaction.item_type == 'hero' %}
+                    英雄
+                {% else %}
+                    皮肤
+                {% endif %}
+            </td>
+            <td>{{ transaction.item_name }}</td>
+            <td>
+                {% if transaction.currency == 'blue_essence' %}
+                    蓝色精粹
+                {% else %}
+                    点券
+                {% endif %}
+            </td>
+            <td>{{ transaction.amount }}</td>
+            <td>{{ transaction.transaction_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    <button id="prev-btn" disabled>上一页</button>
+    <span id="page-info"></span>
+    <button id="next-btn">下一页</button>
+</div>
+
+<!-- Include xlsx library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+<script>
+    const rowsPerPage = 17;
+    const tableBody = document.getElementById('table-body');
+    const rows = Array.from(tableBody.querySelectorAll('tr'));
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const pageInfo = document.getElementById('page-info');
+
+    let currentPage = 0;
+
+    function displayPage(page) {
+        const start = page * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        rows.forEach((row, index) => {
+            row.style.display = index >= start && index < end ? '' : 'none';
+        });
+
+        prevBtn.disabled = page === 0;
+        nextBtn.disabled = end >= rows.length;
+        pageInfo.textContent = `第 ${page + 1} 页 / ${Math.ceil(rows.length / rowsPerPage)} 页`;
+    }
+
+    prevBtn.addEventListener('click', () => {
+        if (currentPage > 0) {
+            currentPage--;
+            displayPage(currentPage);
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if ((currentPage + 1) * rowsPerPage < rows.length) {
+            currentPage++;
+            displayPage(currentPage);
+        }
+    });
+
+    // Initial display
+    displayPage(currentPage);
+
+    // Export to Excel
+    document.getElementById('export-btn').addEventListener('click', () => {
+        const wb = XLSX.utils.table_to_book(tableBody, {sheet: "交易记录"});
+        XLSX.writeFile(wb, '个人交易记录.xlsx');
+    });
+</script>
+</body>
+</html>

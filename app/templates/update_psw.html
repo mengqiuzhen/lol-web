@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重置密码</title>
+    <link rel="stylesheet" href="../static/css/signup.css">
+    <style>
+        .reset-link {
+            margin-top: 20px;
+            display: block;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .reset-link a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .reset-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>重置密码</h2>
+        <form id="resetForm">
+            <label for="email">邮箱：</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="verificationCode">验证码：</label>
+            <input type="text" id="verificationCode" name="verificationCode" required>
+
+            <label for="newPassword">新密码：</label>
+            <input type="password" id="newPassword" name="newPassword" required>
+
+            <button type="button" id="sendCodeButton">发送验证码</button>
+            <button class="reset-link" type="submit">重置密码</button>
+        </form>
+
+        <!-- 返回登录链接 -->
+        <div class="reset-link">
+            返回登录？<a href="/login">点击登录</a>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const sendCodeButton = document.getElementById('sendCodeButton');
+    const resetForm = document.getElementById('resetForm');
+
+    // 发送验证码按钮点击事件
+    sendCodeButton.addEventListener('click', function() {
+        const email = document.getElementById('email').value;
+
+        if (email) {
+            fetch('/send_verification_code1', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('验证码已发送，请检查您的邮箱');
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('验证码发送失败，请稍后再试');
+            });
+        } else {
+            alert('请先填写邮箱');
+        }
+    });
+
+    // 重置密码表单提交事件
+    resetForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const email = document.getElementById('email').value;
+        const verificationCode = document.getElementById('verificationCode').value;
+        const newPassword = document.getElementById('newPassword').value;
+
+        fetch('/reset_password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, verificationCode, newPassword })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('密码重置成功');
+                window.location.href = '/login'; // 跳转到登录页面
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('密码重置失败，请稍后再试');
+        });
+    });
+});
+
+    </script>
+</body>
+</html>

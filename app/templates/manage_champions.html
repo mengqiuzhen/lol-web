@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英雄管理</title>
+    <style>
+        .back-button {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    padding: 5px 10px;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-decoration: none;
+    color: #333;
+    z-index: 1000;
+}
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            font-weight: bold;
+        }
+        input[type="text"], input[type="file"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        #message-box {
+            display: none;
+            padding: 10px;
+            margin-top: 20px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        #message-box.success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        #message-box.error {
+            background-color: #f44336;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<a href="/manage_game" class="back-button">返回</a>
+<h1>英雄管理</h1>
+
+<div class="form-container">
+    <form id="add-hero-form" method="POST" enctype="multipart/form-data">
+        <h2>添加新英雄</h2>
+        <label for="name">英雄名字:</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="title">英雄称号:</label>
+        <input type="text" id="title" name="title" required>
+
+        <label for="region">归属:</label>
+        <input type="text" id="region" name="region" required>
+
+        <label for="blue_essence_price">蓝色精粹价格:</label>
+        <input type="number" id="blue_essence_price" name="blue_essence_price" required>
+
+        <label for="rp_price">点券价格:</label>
+        <input type="number" id="rp_price" name="rp_price" required>
+
+<label for="image">英雄图片：</label>
+<input type="file" id="image" name="image" accept="image/webp" required title="请上传.webp格式的图片">
+
+
+        <input type="submit" value="添加英雄">
+    </form>
+</div>
+
+<div class="form-container">
+    <form id="delete-hero-form" method="POST">
+        <h2>删除英雄</h2>
+        <label for="delete_name">英雄名字:</label>
+        <input type="text" id="delete_name" name="delete_name" required>
+
+        <input type="submit" value="删除英雄">
+    </form>
+</div>
+
+<div class="form-container">
+    <form id="update-hero-form" method="POST" enctype="multipart/form-data">
+        <h2>更新英雄信息</h2>
+        <label for="old_title">旧英雄称号:</label>
+        <input type="text" id="old_title" name="old_title" required>
+
+        <label for="new_title">新英雄称号:</label>
+        <input type="text" id="new_title" name="new_title">
+
+        <label for="blue_essence_price">蓝色精粹价格:</label>
+        <input type="number" id="blue_essence_price" name="blue_essence_price">
+
+        <label for="rp_price">点券价格:</label>
+        <input type="number" id="rp_price" name="rp_price">
+
+        <label for="image">英雄图片：</label>
+<input type="file" id="image2" name="image2" accept="image/webp" required title="请上传.webp格式的图片">
+
+        <input type="submit" value="更新英雄">
+    </form>
+</div>
+
+<div id="message-box"></div>
+
+<script>
+    document.getElementById('add-hero-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const formData = new FormData(this);
+        fetch('/add-hero', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            const messageBox = document.getElementById('message-box');
+            if (data.success) {
+                messageBox.textContent = data.message;
+                messageBox.className = 'success';
+            } else {
+                messageBox.textContent = data.message;
+                messageBox.className = 'error';
+            }
+            messageBox.style.display = 'block';
+        })
+        .catch(error => {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = '发生错误，请重试。';
+            messageBox.className = 'error';
+            messageBox.style.display = 'block';
+        });
+    });
+
+    document.getElementById('delete-hero-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const formData = new FormData(this);
+        fetch('/delete-hero', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            const messageBox = document.getElementById('message-box');
+            if (data.success) {
+                messageBox.textContent = data.message;
+                messageBox.className = 'success';
+            } else {
+                messageBox.textContent = data.message;
+                messageBox.className = 'error';
+            }
+            messageBox.style.display = 'block';
+        })
+        .catch(error => {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = '发生错误，请重试。';
+            messageBox.className = 'error';
+            messageBox.style.display = 'block';
+        });
+    });
+
+    document.getElementById('update-hero-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const formData = new FormData(this);
+        fetch('/update-hero', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            const messageBox = document.getElementById('message-box');
+            if (data.success) {
+                messageBox.textContent = data.message;
+                messageBox.className = 'success';
+            } else {
+                messageBox.textContent = data.message;
+                messageBox.className = 'error';
+            }
+            messageBox.style.display = 'block';
+        })
+        .catch(error => {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = '发生错误，请重试。';
+            messageBox.className = 'error';
+            messageBox.style.display = 'block';
+        });
+    });
+</script>
+
+</body>
+</html>

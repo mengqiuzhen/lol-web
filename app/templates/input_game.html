@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>战绩管理</title>
+    <style>
+        .back-button {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            font-weight: bold;
+        }
+        input[type="number"], input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        #message-box {
+            display: none;
+            padding: 10px;
+            margin-top: 20px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        #message-box.success {
+            background-color: #4CAF50;
+            color: white;
+        }
+        #message-box.error {
+            background-color: #f44336;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<a href="/dashboard" class="back-button">返回</a>
+<h1>战绩管理</h1>
+
+<div class="form-container">
+    <form id="add-game-stats-form" method="POST">
+        <h2>添加战绩</h2>
+
+    <label for="hero_name">英雄:</label>
+    <select id="hero_name" name="hero_name" required>
+        <option value="">请选择英雄</option>
+        <!-- Options will be populated by JavaScript -->
+    </select>
+
+    <label for="skin_name">皮肤名称:</label>
+    <select id="skin_name" name="skin_name">
+        <option value="">请选择皮肤（可选）</option>
+        <!-- Options will be populated by JavaScript -->
+    </select>
+
+
+        <label for="rune">符文:</label>
+        <select id="rune" name="rune" required>
+            <option value="">请选择符文</option>
+            <!-- Options will be populated by JavaScript -->
+        </select>
+
+        <label for="level">游戏中的等级:</label>
+        <input type="number" id="level" name="level" min="1" max="18" required>
+
+        <label for="summoner_skill1">召唤师技能1:</label>
+<select id="summoner_skill1" name="summoner_skill1" required>
+    <option value="">请选择召唤师技能1</option>
+    <!-- Options will be populated by JavaScript -->
+</select>
+
+<label for="summoner_skill2">召唤师技能2:</label>
+<select id="summoner_skill2" name="summoner_skill2" required>
+    <option value="">请选择召唤师技能2</option>
+    <!-- Options will be populated by JavaScript -->
+</select>
+
+        <label for="equipment1">装备1:</label>
+        <select id="equipment1" name="equipment1">
+            <option value="">请选择装备</option>
+            <!-- Options will be populated by JavaScript -->
+        </select>
+
+        <label for="equipment2">装备2:</label>
+        <select id="equipment2" name="equipment2">
+            <option value="">请选择装备</option>
+            <!-- Options will be populated by JavaScript -->
+        </select>
+
+        <label for="equipment3">装备3:</label>
+        <select id="equipment3" name="equipment3">
+            <option value="">请选择装备</option>
+            <!-- Options will be populated by JavaScript -->
+        </select>
+
+        <label for="equipment4">装备4:</label>
+        <select id="equipment4" name="equipment4">
+            <option value="">请选择装备</option>
+            <!-- Options will be populated by JavaScript -->
+        </select>
+
+        <label for="equipment5">装备5:</label>
+        <select id="equipment5" name="equipment5">
+            <option value="">请选择装备</option>
+            <!-- Options will be populated by JavaScript -->
+        </select>
+
+        <label for="equipment6">装备6:</label>
+        <select id="equipment6" name="equipment6">
+            <option value="">请选择装备</option>
+            <!-- Options will be populated by JavaScript -->
+        </select>
+
+        <label for="kills">杀敌数:</label>
+        <input type="number" id="kills" name="kills" min="0" required>
+
+        <label for="deaths">死亡数:</label>
+        <input type="number" id="deaths" name="deaths" min="0" required>
+
+        <label for="assists">助攻数:</label>
+        <input type="number" id="assists" name="assists" min="0" required>
+
+        <label for="cs">补刀数:</label>
+        <input type="number" id="cs" name="cs" min="0" required>
+
+        <label for="gold">金钱:</label>
+        <input type="number" id="gold" name="gold" min="0" required>
+
+        <label for="game_duration">游戏时长:</label>
+        <input type="text" id="game_duration" name="game_duration" required placeholder="例如: 00:30:45">
+
+        <label for="result">胜负:</label>
+        <select id="result" name="result" required>
+            <option value="">请选择结果</option>
+            <option value="win">胜利</option>
+            <option value="loss">失败</option>
+        </select>
+
+        <label for="mvp_or_svp">MVP/SVP:</label>
+<select id="mvp_or_svp" name="mvp_or_svp">
+    <option value="">请选择状态</option>
+    <option value="true">是</option>
+    <option value="false">否</option>
+</select>
+
+        <input type="submit" value="提交战绩">
+    </form>
+</div>
+
+<div id="message-box"></div>
+
+<script>
+    // Fetch and populate hero names
+    fetch('/api/owned-champions')
+        .then(response => response.json())
+        .then(data => {
+            const heroSelect = document.getElementById('hero_name');
+            data.forEach(hero => {
+                const option = document.createElement('option');
+                option.value = hero.title;
+                option.textContent = hero.title;
+                heroSelect.appendChild(option);
+            });
+        });
+ const userId = "{{ user_id }}"; // 从模板中获取 user_id
+    // Fetch and populate skins based on selected hero
+document.getElementById('hero_name').addEventListener('change', function() {
+    const selectedHero = this.value;
+
+      fetch(`/api/champion_skins?hero=${encodeURIComponent(selectedHero)}&user_id=${encodeURIComponent(userId)}`)
+
+        .then(response => response.json())
+        .then(data => {
+            const skinSelect = document.getElementById('skin_name');
+            skinSelect.innerHTML = '<option value="">请选择皮肤</option>';
+
+            data.forEach(skin => {
+                const option = document.createElement('option');
+                option.value = skin.skin_name;
+                option.textContent = skin.skin_name;
+                skinSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('Error fetching skins:', error);
+        });
+});
+
+    // Fetch and populate runes
+    fetch('/api/runes')
+        .then(response => response.json())
+        .then(data => {
+            const runeSelect = document.getElementById('rune');
+            data.runes.forEach(rune => {
+                const option = document.createElement('option');
+                option.value = rune.id;
+                option.textContent = rune.name;
+                runeSelect.appendChild(option);
+            });
+        });
+
+    // Fetch and populate summoner skills
+
+fetch('/api/summoner-skills')
+    .then(response => response.json())
+    .then(data => {
+        const skillSelect1 = document.getElementById('summoner_skill1');
+        const skillSelect2 = document.getElementById('summoner_skill2');
+
+        if (data.skills) {
+            // 存储所有技能
+            const skills = data.skills;
+
+            // 填充第一个下拉框
+            skills.forEach(skill => {
+                const option = document.createElement('option');
+                option.value = skill.id;
+                option.textContent = skill.name;
+                skillSelect1.appendChild(option.cloneNode(true));
+                skillSelect2.appendChild(option.cloneNode(true));
+            });
+
+            // 更新第二个下拉框的选项
+            function updateSkillSelect2() {
+                const selectedSkill1 = skillSelect1.value;
+
+                // 清空第二个下拉框的现有选项
+                skillSelect2.innerHTML = '<option value="">请选择召唤师技能2</option>';
+
+                // 遍历所有技能，将不等于选中技能的选项添加到第二个下拉框
+                skills.forEach(skill => {
+                    if (skill.id !== selectedSkill1) {
+                        const option = document.createElement('option');
+                        option.value = skill.id;
+                        option.textContent = skill.name;
+                        skillSelect2.appendChild(option);
+                    }
+                });
+            }
+
+            // 为第一个下拉框添加 change 事件监听器
+            skillSelect1.addEventListener('change', updateSkillSelect2);
+
+            // 为第二个下拉框添加 change 事件监听器
+            skillSelect2.addEventListener('change', () => {
+                // 获取两个下拉框的选择值
+                const selectedSkill1 = skillSelect1.value;
+                const selectedSkill2 = skillSelect2.value;
+
+                // 确保两个下拉框的选项不会重复
+                if (selectedSkill1 && selectedSkill2 && selectedSkill1 === selectedSkill2) {
+                    skillSelect2.value = ""; // 清空第二个下拉框的选择
+                }
+            });
+
+            // 初次调用以确保第二个下拉框得到正确的初始选项
+            updateSkillSelect2();
+        } else {
+            console.error('Invalid data format for summoner skills:', data);
+        }
+    })
+    .catch(error => {
+        console.error('Error fetching summoner skills:', error);
+    });
+    // Fetch and populate equipment
+    fetch('/api/equipment')
+    .then(response => response.json())
+    .then(data => {
+        const equipmentSelects = [
+            document.getElementById('equipment1'),
+            document.getElementById('equipment2'),
+            document.getElementById('equipment3'),
+            document.getElementById('equipment4'),
+            document.getElementById('equipment5'),
+            document.getElementById('equipment6')
+        ];
+
+        if (data.equipment) {
+            equipmentSelects.forEach(select => {
+                select.innerHTML = '<option value="">请选择装备</option>';
+                data.equipment.forEach(equipment => {
+                    const option = document.createElement('option');
+                    option.value = equipment.id;  // Assuming the id is used as the value
+                    option.textContent = equipment.name;
+                    select.appendChild(option);
+                });
+            });
+        } else {
+            console.error('Invalid data format for equipment:', data);
+        }
+    })
+    .catch(error => {
+        console.error('Error fetching equipment:', error);
+    });
+    document.getElementById('add-game-stats-form').addEventListener('submit', function(event) {
+    event.preventDefault(); // 阻止默认表单提交
+    submitGameStats();
+});
+
+
+function submitGameStats() {
+    const data = {
+        hero_name: document.getElementById('hero_name').value,
+        skin_name: document.getElementById('skin_name').value,
+        rune: document.getElementById('rune').value, // 添加符文字段
+        level: parseInt(document.getElementById('level').value, 10),
+        summoner_skill1_id: parseInt(document.getElementById('summoner_skill1').value, 10),
+        summoner_skill2_id: parseInt(document.getElementById('summoner_skill2').value, 10),
+        equipment1_id: parseInt(document.getElementById('equipment1').value, 10),
+        equipment2_id: parseInt(document.getElementById('equipment2').value, 10),
+        equipment3_id: parseInt(document.getElementById('equipment3').value, 10),
+        equipment4_id: parseInt(document.getElementById('equipment4').value, 10),
+        equipment5_id: parseInt(document.getElementById('equipment5').value, 10),
+        equipment6_id: parseInt(document.getElementById('equipment6').value, 10),
+        kills: parseInt(document.getElementById('kills').value, 10),
+        deaths: parseInt(document.getElementById('deaths').value, 10),
+        assists: parseInt(document.getElementById('assists').value, 10),
+        cs: parseInt(document.getElementById('cs').value, 10),
+        gold: parseInt(document.getElementById('gold').value, 10),
+        game_duration: document.getElementById('game_duration').value,
+        result: document.getElementById('result').value,
+        mvp_or_svp: document.getElementById('mvp_or_svp').value // 改成使用 value
+    };
+
+    fetch('/api/add-game-stats', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        const messageBox = document.getElementById('message-box');
+        messageBox.className = result.success ? 'success' : 'error';
+        messageBox.textContent = result.message || (result.success ? '提交成功！' : '提交失败！');
+        messageBox.style.display = 'block';
+    })
+    .catch(error => {
+        const messageBox = document.getElementById('message-box');
+        messageBox.className = 'error';
+        messageBox.textContent = '网络错误，请稍后再试。';
+        messageBox.style.display = 'block';
+    });
+}
+
+</script>

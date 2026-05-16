@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>所有玩家的交易记录</title>
+    <style>
+        .back-button1 {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+        .back-button, #export-btn {
+            position: fixed;
+            top: 10px;
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+        .back-button {
+            background-color: #f0f0f0;
+            right: 60px; /* Adjust to prevent overlap with export button */
+        }
+        #export-btn {
+            background-color: #007bff;
+            color: white;
+            right: 10px;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+        }
+        #export-btn:hover {
+            background-color: #0056b3;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        h1 {
+            text-align: center; /* Center the title */
+        }
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .pagination button {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: 1px solid #007bff;
+            background-color: #fff;
+            color: #007bff;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            background-color: #f0f0f0;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+<a href="/manage_game" class="back-button1">返回</a>
+<button id="export-btn">导出为 Excel</button>
+<h1>所有玩家的交易记录</h1>
+<table id="transaction-table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>玩家</th>
+            <th>物品类型</th>
+            <th>物品名称</th>
+            <th>货币</th>
+            <th>消费金额</th>
+            <th>交易时间</th>
+        </tr>
+    </thead>
+    <tbody id="table-body">
+        {% for transaction in transactions %}
+        <tr>
+            <td>{{ transaction.id }}</td>
+            <td>{{ transaction.user_name }}</td>
+            <td>
+                {% if transaction.item_type == 'hero' %}
+                    英雄
+                {% else %}
+                    皮肤
+                {% endif %}
+            </td>
+            <td>{{ transaction.item_name }}</td>
+            <td>
+                {% if transaction.currency == 'blue_essence' %}
+                    蓝色精粹
+                {% else %}
+                    点券
+                {% endif %}
+            </td>
+            <td>{{ transaction.amount }}</td>
+            <td>{{ transaction.transaction_time}}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    <button id="prev-btn" disabled>上一页</button>
+    <span id="page-info"></span>
+    <button id="next-btn">下一页</button>
+</div>
+
+<!-- Include xlsx library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+<script>
+    const rowsPerPage = 17; // Number of rows to display per page
+    let currentPage = 0;
+    let transactionsData = [];
+
+    // Fetch data from the server and populate the table
+    function populateTable() {
+        const tableBody = document.getElementById('table-body');
+        tableBody.innerHTML = ''; // Clear existing rows
+
+        const start = currentPage * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        transactionsData.slice(start, end).forEach(transaction => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${transaction.id}</td>
+                <td>${transaction.user_name}</td>
+                <td>${transaction.item_type === 'hero' ? '英雄' : '皮肤'}</td>
+                <td>${transaction.item_name}</td>
+                <td>${transaction.currency === 'blue_essence' ? '蓝色精粹' : '点券'}</td>
+                <td>${transaction.amount}</td>
+                <td>${new Date(transaction.transaction_time).toLocaleString()}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        document.getElementById('prev-btn').disabled = currentPage === 0;
+        document.getElementById('next-btn').disabled = end >= transactionsData.length;
+        document.getElementById('page-info').textContent = `第 ${currentPage + 1} 页 / ${Math.ceil(transactionsData.length / rowsPerPage)} 页`;
+    }
+
+    // Initial fetch and setup
+    document.addEventListener('DOMContentLoaded', () => {
+        transactionsData = JSON.parse(`{{ transactions | tojson }}`); // Assuming transactions is passed to the template
+        populateTable();
+    });
+
+    // Pagination event handlers
+    document.getElementById('prev-btn').addEventListener('click', () => {
+        if (currentPage > 0) {
+            currentPage--;
+            populateTable();
+        }
+    });
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+        if ((currentPage + 1) * rowsPerPage < transactionsData.length) {
+            currentPage++;
+            populateTable();
+        }
+    });
+
+    // Export to Excel
+    document.getElementById('export-btn').addEventListener('click', () => {
+        const table = document.getElementById('transaction-table');
+        const wb = XLSX.utils.table_to_book(table, {sheet: "交易记录"});
+        XLSX.writeFile(wb, '全部交易记录.xlsx');
+    });
+</script>
+</body>
+</html>

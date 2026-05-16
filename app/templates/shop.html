@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商城</title>
+    <style>
+        .back-button {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+
+        .recharge-button {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            background-color: #4A90E2;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .balance-info {
+            position: fixed;
+            top: 50px;
+            right: 10px;
+            color: #333;
+            z-index: 1000;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .store {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+
+        .store-section {
+            margin-bottom: 40px;
+        }
+
+        .store-section h2 {
+            text-align: left;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .search-box button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4A90E2;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .card img {
+            width: 100%;
+            height: auto;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .card-content {
+            padding: 15px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            margin: 10px 0;
+        }
+
+        .price {
+            margin: 5px 0;
+            font-size: 16px;
+            color: #555;
+        }
+
+        .buttons {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .btn-blue-essence {
+            background-color: #4A90E2;
+        }
+
+        .btn-rp {
+            background-color: #FF5A5F;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .modal-content input {
+            margin-bottom: 10px;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .modal-content button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4A90E2;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .modal-content {
+            position: relative;
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .currency {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .currency img {
+            width: 24px;
+            height: 24px;
+            vertical-align: middle;
+        }
+
+        .currency span {
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+ <a href="/dashboard" class="back-button">返回</a>
+    <h1>英雄联盟商城</h1>
+
+    <!-- 搜索功能 -->
+    <div class="search-box">
+    <input type="text" id="search" placeholder="搜索英雄或皮肤..." oninput="filterAll()">
+</div>
+
+    <div class="store">
+        <!-- 英雄部分 -->
+        <div class="store-section">
+            <h2>英雄</h2>
+            <div id="champions-container" class="card-container">
+                <!-- 英雄卡片将由JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 皮肤部分 -->
+        <div class="store-section">
+            <h2>皮肤</h2>
+            <div id="skins-container" class="card-container">
+                <!-- 皮肤卡片将由JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+    <a href="/dashboard" class="back-button">返回</a>
+    <button class="recharge-button" onclick="openRechargeModal()">充值</button>
+
+    <div class="balance-info">
+        <div class="currency">
+            <div>
+                <img src="../static/img/blue_essence_icon.png" alt="蓝色精粹">
+                <span> <span id="blue-essence-balance">0</span></span>
+            </div>
+            <div>
+                <img src="../static/img/points_icon.png" alt="点券">
+                <span> <span id="points-balance">0</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 充值窗口 -->
+    <div id="recharge-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeRechargeModal()">&times;</span>
+            <h2>充值</h2>
+            <input type="number" id="recharge-amount" placeholder="输入充值金额" min="1">
+            <button onclick="recharge()">确定充值</button>
+        </div>
+    </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+
+        // 英雄和皮肤的数据结构
+        let champions = [];
+        let skins = [];
+
+        let blueEssenceBalance = Number({{ blueEssenceBalance | safe }});
+
+        let pointsBalance = Number({{ pointsBalance | safe }});
+
+        // 动态渲染英雄卡片
+        function renderChampions(filteredChampions = champions) {
+            const container = document.getElementById('champions-container');
+            container.innerHTML = ''; // 清空容器
+            filteredChampions.forEach(champion => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                const imagePath = `../static/img/champions/${champion.title}.webp`;
+                card.innerHTML = `
+                    <img src="${imagePath}" alt="${champion.name}">
+                    <div class="card-content">
+                        <div class="card-title">${champion.title} ${champion.name}</div>
+                        <div class="price">蓝色精粹: ${champion["price_blue_essence"]} | 点券: ${champion["price_points"]}</div>
+                        <div class="buttons">
+                            <button class="btn btn-blue-essence" onclick="buyHero('${champion.name}', 'BE')">用精粹购买</button>
+                            <button class="btn btn-rp" onclick="buyHero('${champion.name}', 'RP')">用点券购买</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 动态渲染皮肤卡片
+        function renderSkins(filteredSkins = skins) {
+            const container = document.getElementById('skins-container');
+            container.innerHTML = ''; // 清空容器
+            filteredSkins.forEach(skin => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                const imagePath = `../static/img/skins/${skin.skin_name}.jpg`;
+                card.innerHTML = `
+                    <img src="${imagePath}" alt="${skin.skin_name}">
+                    <div class="card-content">
+                        <div class="card-title">${skin.skin_name}</div>
+                        <div class="price">点券: ${skin["price"]}</div>
+                        <div class="buttons">
+
+ <button class="btn btn-rp" onclick="buySkin(${skin.id}, '${skin.skin_name}')">用点券购买</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // 搜索功能
+    function filterAll() {
+        const searchTerm = document.getElementById('search').value.toLowerCase();
+        const filteredChampions = champions.filter(champion =>
+            champion.title.toLowerCase().includes(searchTerm) ||
+            champion.name.toLowerCase().includes(searchTerm)
+        );
+        const filteredSkins = skins.filter(skin =>
+            skin.skin_name.toLowerCase().includes(searchTerm)
+        );
+        renderChampions(filteredChampions);
+        renderSkins(filteredSkins);
+    }
+
+    fetch('/api/all-champions')
+        .then(response => response.json())
+        .then(data => {
+            champions = data;
+            renderChampions();
+        })
+        .catch(error => console.error('Error fetching champions:', error));
+
+
+    fetch('/api/all-skins')
+        .then(response => response.json())
+        .then(data => {
+            skins = data;
+            renderSkins();
+        })
+        .catch(error => console.error('Error fetching skins:', error));
+
+    // 模拟购买英雄的函数
+function buyHero(heroName, currency) {
+    const requestData = {
+        hero: heroName,
+        currency: currency
+    };
+
+    $.ajax({
+        url: '/buy-hero',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(requestData),
+        success: function(data) {
+            console.log('Response data:', data);
+            if (data.success) {
+                alert(`你已使用${currency === 'BE' ? '蓝色精粹' : '点券'}购买了英雄：${heroName}`);
+
+                // 确保价格是数字类型
+                const price = Number(data['price']);
+                if (!isNaN(price)) {
+                    if (currency === 'BE') {
+                        blueEssenceBalance -= price; // 使用蓝色精粹
+                    } else {
+                        pointsBalance -= price; // 使用点券
+                    }
+
+updateBalance(); // 更新显示余额
+console.log("After updating balance"); // 调试信息
+                } else {
+                    console.error("Price is not a valid number:", data['price']);
+                }
+            } else {
+                alert(`购买失败：${data.message}`);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error:', error);
+            alert('购买英雄时发生错误，请稍后再试。');
+        }
+    });
+}
+
+
+function buySkin(skinId, skinName) {
+    const requestData = {
+        skin_id: skinId
+    };
+
+    $.ajax({
+        url: '/buy-skin',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(requestData),
+        success: function(data) {
+            if (data.success) {
+                alert(`你已成功购买了皮肤：${skinName}`);
+
+                // 确保价格是数字类型
+                const price = Number(data['price']);
+                if (!isNaN(price)) {
+                    pointsBalance -= price; // 直接更新点券余额
+                    updateBalance(); // 更新显示余额
+                } else {
+                    console.error("Price is not a valid number:", data['price']);
+                }
+            } else {
+                alert(`购买失败：${data.message}`);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error:', error);
+            alert('购买皮肤时发生错误，请稍后再试。');
+        }
+    });
+}
+
+
+
+
+
+
+        // 更新余额显示
+        function updateBalance() {
+             console.log("Updating balance: BE =", blueEssenceBalance, ", Points =", pointsBalance);
+            document.getElementById('blue-essence-balance').textContent = blueEssenceBalance;
+            document.getElementById('points-balance').textContent = pointsBalance;
+
+        }
+
+        // 打开充值窗口
+        function openRechargeModal() {
+            document.getElementById('recharge-modal').style.display = 'flex';
+        }
+
+        // 关闭充值窗口
+        function closeRechargeModal() {
+            document.getElementById('recharge-modal').style.display = 'none';
+        }
+
+        // 处理充值
+        function recharge() {
+            const amount = parseFloat(document.getElementById('recharge-amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                alert('请输入有效的金额');
+                return;
+            }
+
+            // 发送充值请求到后端
+            fetch('/recharge', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ amount: amount })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 成功充值，更新点券余额
+                    const pointsToAdd = amount * 100;
+                    pointsBalance += pointsToAdd;
+                    updateBalance();
+                    alert(`您已经成功充值了 ${pointsToAdd} 点券`);
+                } else {
+                    alert(`充值失败：${data.message}`);
+                }
+                closeRechargeModal();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('充值时发生错误，请稍后再试。');
+            });
+        }
+
+        window.onload = function() {
+        updateBalance();
+    };
+    </script>
+
+    <footer>
+        <p>郑州大学姚捷202215001036数据库大作业</p>
+    </footer>
+</body>
+</html>

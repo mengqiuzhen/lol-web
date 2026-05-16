@@ -1,0 +1,270 @@
+/* 通用样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Microsoft YaHei', sans-serif;
+}
+
+body {
+    background-color: #0e141b;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 导航栏样式 */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1c252c;
+    padding: 15px 30px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+}
+
+.logo img {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+}
+
+.logo span {
+    font-size: 24px;
+    font-weight: bold;
+    color: #e5c07b;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+}
+
+.nav-links a{
+    margin-left: 20px;
+    cursor: pointer;
+    padding: 10px 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.nav-links li {
+    margin-left: 20px;
+    cursor: pointer;
+    padding: 10px 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.nav-links li:hover,
+.nav-links li.active {
+    background-color: #e5c07b;
+    color: #1c252c;
+}
+
+/* 容器样式 */
+.container {
+    flex: 1;
+    padding: 30px;
+}
+
+/* 内容区域样式 */
+.content-section {
+    display: none;
+    animation: fadeIn 0.5s;
+}
+
+.content-section.active {
+    display: block;
+}
+
+.content-section h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #e5c07b;
+    text-align: center;
+}
+
+/* 卡片容器样式 */
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+/* 卡片样式 */
+.card {
+    background-color: #1c252c;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+    transition: transform 0.3s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column; /* 确保内容区域在图片下方 */
+    height: 350px; /* 调整卡片的总高度 */
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card img {
+    width: 100%;
+    height: 300px; /* 图片高度 */
+    object-fit: cover; /* 确保图片覆盖区域 */
+}
+/* 针对装备卡片的样式 */
+.card.item {
+    height: auto; /* 让卡片高度自适应内容 */
+    background-color: #1c252c;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+    transition: transform 0.3s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column; /* 确保内容区域在图片下方 */
+}
+
+.card.item img {
+    width: 100%;
+    height: 200px; /* 调整图片高度 */
+    object-fit: cover; /* 确保图片覆盖区域 */
+}
+
+.card.item .card-content {
+    padding: 10px; /* 调整内边距 */
+    text-align: center;
+}
+
+.card.item .card-title {
+    font-size: 16px; /* 调整标题字体大小 */
+    margin-bottom: 5px; /* 缩小标题和金币之间的间距 */
+    color: #61afef;
+}
+.card-price {
+    color: gold; /* 设置文本颜色为金色 */
+}
+
+.card.item .card-description {
+    font-size: 12px; /* 调整字体大小 */
+    margin-top: 0; /* 移除顶部间距 */
+    color: #abb2bf;
+}
+
+/* 鼠标悬停时的效果 */
+.card.item:hover {
+    transform: translateY(-5px);
+}
+.card-content {
+    padding: 15px;
+    text-align: center;
+    flex: 1; /* 使内容区域占据剩余空间 */
+}
+
+.card-title {
+    font-size: 20px;
+    margin-bottom: 10px;
+    color: #61afef;
+}
+
+.card-description {
+    font-size: 14px;
+    color: #abb2bf;
+}
+
+/* 符文页样式 */
+
+.content-section {
+    padding: 20px;
+}
+
+.rune-page-container {
+    display: flex;
+    flex-direction: column; /* 符文系上下排列 */
+    gap: 20px;
+}
+
+.rune-page {
+    display: flex;
+    flex-direction: row; /* 基石符文横向排列 */
+    gap: 20px; /* 基石符文之间的间距 */
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    overflow-x: auto; /* 允许水平滚动 */
+    width: 100%; /* 根据需要调整宽度 */
+}
+
+.rune {
+    width: 120px; /* 固定宽度 */
+    height: 160px; /* 固定高度 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    box-sizing: border-box; /* 包括边框和内边距在内 */
+    overflow: hidden; /* 隐藏溢出内容 */
+}
+
+.rune img {
+    width: 80px; /* 确保图像在固定空间内 */
+    height: 80px; /* 图像高度 */
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.rune h4 {
+    margin: 5px 0;
+    font-size: 14px;
+    overflow: hidden; /* 隐藏超出部分 */
+    text-overflow: ellipsis; /* 省略超出部分 */
+    white-space: nowrap; /* 防止换行 */
+}
+
+.rune p {
+    margin: 0;
+    font-size: 12px;
+    color: #555;
+    overflow: hidden; /* 隐藏超出部分 */
+    text-overflow: ellipsis; /* 省略超出部分 */
+    white-space: nowrap; /* 防止换行 */
+}
+
+
+
+/* 页脚样式 */
+footer {
+    background-color: #1c252c;
+    text-align: center;
+    padding: 15px 0;
+    color: #abb2bf;
+    font-size: 14px;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

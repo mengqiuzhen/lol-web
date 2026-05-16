@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商城</title>
+    <style>
+        .back-button {
+            position: fixed; /* 修改为 fixed */
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000; /* 确保按钮位于其他内容之上 */
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .store {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+        .store-section {
+            margin-bottom: 40px;
+        }
+        .store-section h2 {
+            text-align: left;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            text-align: center;
+        }
+        .card img {
+            width: 100%;
+            height: auto;
+            border-bottom: 1px solid #ddd;
+        }
+        .card-content {
+            padding: 15px;
+        }
+        .card-title {
+            font-size: 20px;
+            margin: 10px 0;
+        }
+        .price {
+            margin: 5px 0;
+            font-size: 16px;
+            color: #555;
+        }
+        .buttons {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-around;
+        }
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #fff;
+        }
+        .btn-blue-essence {
+            background-color: #4A90E2;
+        }
+        .btn-rp {
+            background-color: #FF5A5F;
+        }
+    </style>
+</head>
+<body>
+    <a href="/dashboard" class="back-button">返回</a>
+    <h1>英雄联盟商城</h1>
+
+
+    <div class="store">
+        <!-- 英雄部分 -->
+        <div class="store-section">
+            <h2>英雄</h2>
+            <div id="champions-container" class="card-container">
+                <!-- 英雄卡片将由JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 皮肤部分 -->
+        <div class="store-section">
+            <h2>皮肤</h2>
+            <div id="skins-container" class="card-container">
+                <!-- 皮肤卡片将由JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 英雄和皮肤的数据结构
+        let champions = [
+
+        ];
+
+        let skins = [
+
+        ];
+
+        // 动态渲染英雄卡片
+        function renderChampions() {
+            const container = document.getElementById('champions-container');
+            champions.forEach(champion => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                const imagePath = `../static/img/champions/${champion.title}.webp`;
+                card.innerHTML = `
+                    <img src="${imagePath}" alt="${champion.name}">
+                    <div class="card-content">
+                        <div class="card-title">${champion.title} ${champion.name}</div>
+                        <div class="price">蓝色精粹: ${champion["price_blue_essence"]} | 点券: ${champion["price_points"]}</div>
+                        <div class="buttons">
+                            <button class="btn btn-blue-essence" onclick="buyHero('${champion.name}', 'BE')">用精粹购买</button>
+                            <button class="btn btn-rp" onclick="buyHero('${champion.name}', 'RP')">用点券购买</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 动态渲染皮肤卡片
+        function renderSkins() {
+            const container = document.getElementById('skins-container');
+            skins.forEach(skin => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                const imagePath = `../static/img/skins/${skin.skin_name}.jpg`;
+                card.innerHTML = `
+                    <img src="${imagePath}" alt="${skin.skin_name}">
+                    <div class="card-content">
+                        <div class="card-title">${skin.skin_name}</div>
+                        <div class="price">点券: ${skin["price"]}</div>
+                        <div class="buttons">
+                            <button class="btn btn-rp" onclick="buySkin(${skin.id}, '${skin.skin_name}')">用点券购买</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Fetch owned champions from the backend
+fetch('/api/all-champions')
+    .then(response => response.json())
+    .then(data => {
+        champions = data;
+        renderChampions(); // Render champions
+    })
+    .catch(error => console.error('Error fetching champions:', error));
+
+// Fetch owned skins from the backend
+fetch('/api/all-skins')
+    .then(response => response.json())
+    .then(data => {
+        skins = data;
+        renderSkins(); // Render skins
+    })
+    .catch(error => console.error('Error fetching skins:', error));
+
+        // 页面加载完成后调用渲染函数
+        document.addEventListener('DOMContentLoaded', () => {
+            renderChampions();
+            renderSkins();
+        });
+
+        // 模拟购买英雄的函数
+        function buyHero(heroName, currency) {
+            const requestData = {
+                hero: heroName,
+                currency: currency
+            };
+
+            // 发送POST请求到后端同步数据
+            fetch('/buy-hero', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`你已使用${currency === 'BE' ? '蓝色精粹' : '点券'}购买了英雄：${heroName}`);
+                } else {
+                    alert(`购买失败：${data.message}`);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+        // 模拟购买皮肤的函数
+        function buySkin(skinId, skinName) {
+            const requestData = {
+                skin_id: skinId,
+                skin_name: skinName
+            };
+
+            // 发送POST请求到后端同步数据
+            fetch('/buy-skin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`你已使用点券购买了皮肤：${skinName}`);
+                } else {
+                    alert(`购买失败：${data.message}`);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+
+    <footer>
+        <p>郑州大学姚捷202215001036数据库大作业</p>
+    </footer>
+</body>
+</html>

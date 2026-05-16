@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的任务栏</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            background: #e0e0e0;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        li:nth-child(odd) {
+            background: #d0d0d0;
+        }
+        .task-title {
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>我的任务栏</h1>
+        <ul>
+            <li>
+                <span class="task-title">1. 爬虫</span>
+                <p>进行网页数据爬取，收集需要的信息。</p>
+            </li>
+            <li>
+                <span class="task-title">2. 可视化</span>
+                <p>将数据可视化，创建图表和图形来帮助分析。</p>
+            </li>
+            <li>
+                <span class="task-title">3. 高数，线代，概率论 -> AI</span>
+                <p>学习高等数学、线性代数、概率论，应用于人工智能领域。</p>
+            </li>
+            <li>
+                <span class="task-title">4. 计网</span>
+                <p>研究计算机网络的基础知识和技术。</p>
+            </li>
+            <li>
+                <span class="task-title">5. 算法</span>
+                <p>学习和实现各种算法，优化程序性能。</p>
+            </li>
+        </ul>
+    </div>
+</body>
+</html>

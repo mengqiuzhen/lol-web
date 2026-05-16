@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏管理页面</title>
+    <style>
+        .records-button {
+            position: fixed;
+            top: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            right: 10px;
+        }
+        .back-button {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            z-index: 1000;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1e1e2f;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 50px;
+        }
+        .container {
+            width: 80%;
+            max-width: 800px;
+            background-color: #2c2c3a;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .game-info {
+            margin-bottom: 20px;
+        }
+        .game-info h1 {
+            margin-bottom: 10px;
+        }
+        .game-info p {
+            margin: 5px 0;
+        }
+        .user-info {
+            margin-top: 20px;
+            text-align: left;
+        }
+        .user-info h2 {
+            margin-bottom: 15px;
+        }
+        .user-info p {
+            margin: 5px 0;
+        }
+        .player-data {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background-color: #3a3a4f;
+            border-radius: 8px;
+        }
+        .player-data img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        .player-details {
+            flex: 1;
+        }
+        .player-details p {
+            margin: 5px 0;
+        }
+        .player-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .player-buttons button {
+            background-color: #4CAF50; /* 默认绿色背景 */
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .player-buttons button.remove {
+            background-color: #f44336; /* 红色背景用于取消授权 */
+        }
+        .buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-around;
+        }
+        .buttons a {
+            text-decoration: none;
+            color: #ffffff;
+            padding: 10px 20px;
+            background-color: #3c3c50;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        .buttons a:hover {
+            background-color: #565675;
+        }
+        .backup-restore-buttons {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        .backup-restore-buttons button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .backup-restore-buttons button.restore {
+            background-color: #f44336;}
+    </style>
+</head>
+<body>
+<div class="backup-restore-buttons">
+    <button id="backup-button">备份数据库</button>
+    <button id="restore-button" class="restore">恢复数据库</button>
+</div>
+
+<a href="/dashboard" class="back-button">返回</a>
+<a href="/players_trade_record" class="records-button">查看消费记录</a>
+<div class="container">
+    <div class="game-info">
+        <h1>游戏名字：<span id="game-name"></span></h1>
+        <p>英雄总数: <span id="hero-count"></span></p>
+        <p>皮肤总数: <span id="skin-count"></span></p>
+        <p>玩家总数: <span id="player-count"></span></p>
+        <p>装备总数: <span id="equipment-count"></span></p>
+    </div>
+    <div class="buttons">
+        <a href="/manage-champions" target="_blank">英雄管理</a>
+        <a href="/manage-skins" target="_blank">皮肤管理</a>
+        <a href="/manage-equipments" target="_blank">装备管理</a>
+        <a href="/manage_avatar" target="_blank">头像管理</a>
+        <a href="/gamestats_display" class="view-stats">查看战绩</a>
+    </div>
+    <div id="players-container" class="user-info">
+        <h2>玩家账户数据</h2>
+        <!-- 动态生成玩家数据 -->
+    </div>
+</div>
+
+<script>
+    // 先将 toggleAdmin 函数定义到全局作用域
+    function toggleAdmin(button, action) {
+        // 打印按钮元素以确认其数据
+        console.log('Button element:', button);
+
+        // 获取按钮上存储的玩家 ID
+        const playerId = button.getAttribute('data-player-id');
+        console.log('Player ID:', playerId);  // 打印获取到的 playerId
+
+        // 检查用户是否有权限进行此操作
+        fetch('/api/check_admin_permission')
+            .then(response => response.json())
+            .then(permissionData => {
+                if (permissionData['can_grant_admin']) {
+                    // 执行授权或取消授权操作
+                    const url = action === '授权为管理员' ? '/api/grant_admin' : '/api/revoke_admin';
+                    fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ player_id: playerId })
+                    })
+                        .then(response => response.json())
+                        .then(result => {
+                            if (result.success) {
+                                alert(`${action === '授权为管理员' ? '授权' : '取消授权'}成功`);
+                                // 刷新页面以更新状态
+                                location.reload();
+                            } else {
+                                alert(`操作失败: ${result.message}`);
+                            }
+                        })
+                        .catch(error => {
+                            console.error('执行操作时发生错误:', error);
+                            alert('操作失败，请稍后重试');
+                        });
+                } else {
+                    alert('您没有权限执行此操作');
+                }
+            })
+            .catch(error => {
+                console.error('检查权限时发生错误:', error);
+                alert('权限检查失败，请稍后重试');
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // 备份按钮事件
+        document.getElementById('backup-button').addEventListener('click', function() {
+            fetch('/backup', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => alert(data.message))
+                .catch(error => alert('备份失败'));
+        });
+
+        // 恢复按钮事件
+        document.getElementById('restore-button').addEventListener('click', function() {
+            const backupFile = prompt('请输入备份文件名：');
+            if (backupFile) {
+                fetch('/restore', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ backup_file: backupFile })
+                })
+                .then(response => response.json())
+                .then(data => alert(data.message))
+                .catch(error => alert('恢复失败'));
+            }
+        });
+
+        // 获取游戏数据
+        fetch('/api/game_data')
+            .then(response => response.json())
+            .then(gameData => {
+                document.getElementById('game-name').textContent = gameData['game_name'];
+                document.getElementById('hero-count').textContent = gameData['hero_count'];
+                document.getElementById('skin-count').textContent = gameData['skin_count'];
+                document.getElementById('player-count').textContent = gameData['player_count'];
+                document.getElementById('equipment-count').textContent = gameData['equipment_count'];
+            })
+            .catch(error => {
+                console.error('获取游戏数据时发生错误:', error);
+            });
+
+        fetch('/api/players')
+            .then(response => response.json())
+            .then(data => {
+                const playersContainer = document.getElementById('players-container');
+
+                data.forEach(player => {
+                    const playerDiv = document.createElement('div');
+                    playerDiv.classList.add('player-data');
+                    const buttonLabel = player.manager ? '取消授权' : '授权为管理员';
+                    const buttonClass = player.manager ? 'remove' : '';
+
+                    const avatarName = player['avatar_name'];
+                    const avatarUrl = `../static/img/avatars/${avatarName}`;
+
+                    playerDiv.innerHTML = `
+                        <img src="${avatarUrl}" alt="头像">
+                        <div class="player-details">
+                            <p><strong>${player.nickname}#${player['nickname_code']}</strong></p>
+                            <p>邮箱: ${player.email} | 加入时间: ${player['join_time']}</p>
+                            <div class="player-buttons">
+                                <p>管理员权限: ${player.manager ? '是' : '否'}</p>
+                                <button class="${buttonClass}"
+                                        data-player-id="${player['id']}"
+                                        onclick="toggleAdmin(this, '${buttonLabel}')">
+                                    ${buttonLabel}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    playersContainer.appendChild(playerDiv);
+                });
+            })
+            .catch(error => {
+                console.error('获取玩家数据时发生错误:', error);
+            });
+    });
+</script>
+
+
+</body>
+</html>
